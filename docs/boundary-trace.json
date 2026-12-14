@@ -1,0 +1,247 @@
+{
+  "profile": "允許一次修正",
+  "scenario": "boundary",
+  "case": "上限漏等號",
+  "goal": "確認 SIM-A 的 R2 能否送人工審查，失敗時找出原因。",
+  "allow_fix": true,
+  "backend": "C++17",
+  "generator": "offline",
+  "model": null,
+  "calls": [],
+  "builds": [
+    {
+      "revision": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "revision": 2,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "tests": [
+    {
+      "revision": 1,
+      "count": 8196,
+      "failed": 1,
+      "examples": [
+        {
+          "size": 8192,
+          "expected": 8192,
+          "actual": 0
+        }
+      ],
+      "probes": [
+        {
+          "size": 8191,
+          "expected": 8191,
+          "actual": 8191
+        },
+        {
+          "size": 8192,
+          "expected": 8192,
+          "actual": 0
+        },
+        {
+          "size": 8193,
+          "expected": 0,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "revision": 2,
+      "count": 8196,
+      "failed": 0,
+      "examples": [],
+      "probes": [
+        {
+          "size": 8191,
+          "expected": 8191,
+          "actual": 8191
+        },
+        {
+          "size": 8192,
+          "expected": 8192,
+          "actual": 8192
+        },
+        {
+          "size": 8193,
+          "expected": 0,
+          "actual": 0
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "agent": "spec",
+      "label": "規格比對",
+      "line": 1,
+      "value": null,
+      "branch": null,
+      "tone": "info",
+      "note": "舊版上限 4,096 bytes。R2 允許 1 至 8,192，超限須整筆拒絕。",
+      "facts": {
+        "controller": "SIM-A",
+        "requirement": "R2",
+        "baseline": 4096,
+        "target": 8192
+      }
+    },
+    {
+      "agent": "build",
+      "label": "建置候選版",
+      "line": 2,
+      "value": true,
+      "branch": true,
+      "tone": "ok",
+      "note": "C++ 編譯成功，開始測試第 1 版。",
+      "facts": {
+        "revision": 1,
+        "ok": true,
+        "error": null
+      }
+    },
+    {
+      "agent": "test",
+      "label": "完整測試",
+      "line": 3,
+      "value": false,
+      "branch": true,
+      "tone": "bad",
+      "note": "第 1 版共測試 8,196 筆，1 筆失敗。輸入 8,192，預期 8,192，實際 0。",
+      "facts": {
+        "revision": 1,
+        "count": 8196,
+        "failed": 1,
+        "examples": [
+          {
+            "size": 8192,
+            "expected": 8192,
+            "actual": 0
+          }
+        ],
+        "probes": [
+          {
+            "size": 8191,
+            "expected": 8191,
+            "actual": 8191
+          },
+          {
+            "size": 8192,
+            "expected": 8192,
+            "actual": 0
+          },
+          {
+            "size": 8193,
+            "expected": 0,
+            "actual": 0
+          }
+        ]
+      }
+    },
+    {
+      "agent": "boundary",
+      "label": "邊界診斷",
+      "line": 4,
+      "value": true,
+      "branch": true,
+      "tone": "warn",
+      "note": "只有 8,192 bytes 回傳 0，符合漏掉等號的特徵。",
+      "facts": {
+        "eligible": true,
+        "failed": 1,
+        "examples": [
+          {
+            "size": 8192,
+            "expected": 8192,
+            "actual": 0
+          }
+        ],
+        "probes": [
+          {
+            "size": 8191,
+            "expected": 8191,
+            "actual": 8191
+          },
+          {
+            "size": 8192,
+            "expected": 8192,
+            "actual": 0
+          },
+          {
+            "size": 8193,
+            "expected": 0,
+            "actual": 0
+          }
+        ]
+      }
+    },
+    {
+      "agent": "repair",
+      "label": "修正比較式",
+      "line": 5,
+      "value": null,
+      "branch": null,
+      "tone": "info",
+      "note": "切換至第 2 版候選方案，將上限比較式從 < 改為 <=，準備重新驗證。",
+      "facts": {
+        "before": "bytes < 8192",
+        "after": "bytes <= 8192",
+        "revision": 2
+      }
+    },
+    {
+      "agent": "retest",
+      "label": "重建與複測",
+      "line": 6,
+      "value": true,
+      "branch": null,
+      "tone": "ok",
+      "note": "第 2 版共測試 8,196 筆，全部通過。",
+      "facts": {
+        "revision": 2,
+        "count": 8196,
+        "failed": 0,
+        "examples": [],
+        "probes": [
+          {
+            "size": 8191,
+            "expected": 8191,
+            "actual": 8191
+          },
+          {
+            "size": 8192,
+            "expected": 8192,
+            "actual": 8192
+          },
+          {
+            "size": 8193,
+            "expected": 0,
+            "actual": 0
+          }
+        ]
+      }
+    },
+    {
+      "agent": "review",
+      "label": "送審判定",
+      "line": 11,
+      "value": null,
+      "branch": null,
+      "tone": "ok",
+      "note": "第 2 版符合 R2，可交工程師複核。",
+      "facts": {
+        "status": "ready_for_review",
+        "revision": 2,
+        "scope": "R2",
+        "deploy": false
+      }
+    }
+  ],
+  "status": "ready_for_review",
+  "source": "spec()\nif build():\n    if not test():\n        if boundary():\n            repair()\n            retest()\n        else:\n            history()\nelse:\n    diagnose()\nreview()\n",
+  "sha256": "bf964a9c19b212528c4f83eaa51b39490f3eebafaf0dd4cd1c85fe5f657a13e8"
+}
